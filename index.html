@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bam Lahri Canteen - HQ Jodhpur</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; background: #fdfdfd; color: #000; }
+        .military-card { background: white; border-radius: 28px; border: 1px solid #efefef; box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
+        .success-bg { background: #000; color: #fff; border-radius: 45px; }
+        .btn-orange { background: #ea580c; color: white; font-weight: 900; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        const RAVI_PHONE = "917300460569";
+        const RAVI_UPI = "7300460569-3@ybl";
+
+        const App = () => {
+            const [view, setView] = useState('login'); 
+            const [user, setUser] = useState({ name: '', phone: '' });
+            const [cart, setCart] = useState([]);
+            const [finalOrder, setFinalOrder] = useState(null);
+
+            const inventory = [
+                { id: 1, name: "Combat Boots", price: 2800 },
+                { id: 2, name: "Tactical Jacket", price: 3499 },
+                { id: 3, name: "Basmati Rice 5kg", price: 850 },
+                { id: 4, name: "Masala Chai 1kg", price: 450 }
+            ];
+
+            const handleLogin = (e) => {
+                e.preventDefault();
+                if(user.name && user.phone.length === 10) setView('shop');
+                else alert("Please enter valid Name and 10-digit Phone");
+            };
+
+            const toggleItem = (item) => {
+                setCart(prev => prev.find(i => i.id === item.id) ? prev.filter(i => i.id !== item.id) : [...prev, item]);
+            };
+
+            const submitOrder = (method) => {
+                const total = cart.reduce((s, i) => s + i.price, 0);
+                const podCode = Math.floor(1000 + Math.random() * 9000);
+                
+                const memo = `📝 *BAM LAHRI ORDER MEMO* 📝\n` +
+                             `----------------------------\n` +
+                             `👤 *Customer:* ${user.name}\n` +
+                             `📞 *Phone:* +91 ${user.phone}\n` +
+                             `----------------------------\n` +
+                             `📦 *Items:*\n` + 
+                             cart.map(i => `• ${i.name} - ₹${i.price}`).join('\n') + `\n` +
+                             `----------------------------\n` +
+                             `💰 *Total:* ₹${total}\n` +
+                             `💳 *Payment:* ${method}\n` +
+                             `🔑 *Pickup Code:* ${podCode}\n` +
+                             `----------------------------\n` +
+                             `_Mandal nath Road HQ Jodhpur_`;
+
+                if(method === 'UPI') {
+                    window.open(`upi://pay?pa=${RAVI_UPI}&pn=Ravindra_Nath&am=${total}&cu=INR`, '_blank');
+                }
+
+                setTimeout(() => {
+                    window.open(`https://wa.me/${RAVI_PHONE}?text=${encodeURIComponent(memo)}`, '_blank');
+                }, 1200);
+
+                setFinalOrder({ podCode, total, method });
+                setView('success');
+            };
+
+            if (view === 'login') return (
+                <div className="min-h-screen flex items-center justify-center p-6 bg-orange-50">
+                    <form onSubmit={handleLogin} className="military-card p-10 w-full max-w-sm text-center">
+                        <h1 className="text-3xl font-black italic uppercase text-orange-600 mb-2">Bam Lahri</h1>
+                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-10 text-center">Personnel Entry</p>
+                        <input required type="text" placeholder="Full Name" className="w-full bg-gray-50 border p-4 rounded-2xl mb-4 font-bold outline-none focus:border-orange-500" onChange={e => setUser({...user, name: e.target.value})} />
+                        <input required type="tel" maxLength="10" placeholder="Mobile Number" className="w-full bg-gray-50 border p-4 rounded-2xl mb-6 font-bold outline-none focus:border-orange-500" onChange={e => setUser({...user, phone: e.target.value})} />
+                        <button type="submit" className="w-full btn-orange py-4 rounded-2xl text-xs tracking-widest">Enter Canteen</button>
+                    </form>
+                </div>
+            );
+
+            if (view === 'shop') return (
+                <div className="min-h-screen pb-32">
+                    <header className="p-6 bg-white border-b sticky top-0 flex justify-between items-center z-50">
+                        <div>
+                            <h1 className="font-black italic text-orange-600">BAM LAHRI</h1>
+                            <p className="text-[8px] font-bold text-gray-400 uppercase tracking-widest">Jodhpur HQ</p>
+                        </div>
+                        <div className="text-[10px] font-black uppercase text-gray-400">Welcome, {user.name.split(' ')[0]}</div>
+                    </header>
+                    <div className="p-6 space-y-4 max-w-xl mx-auto">
+                        {inventory.map(item => (
+                            <div key={item.id} onClick={() => toggleItem(item)} className={`military-card p-5 flex justify-between items-center transition-all ${cart.find(i => i.id === item.id) ? 'border-orange-500 bg-orange-50' : ''}`}>
+                                <span className="font-black uppercase text-sm">{item.name}</span>
+                                <span className="font-black text-orange-600">₹{item.price}</span>
+                            </div>
+                        ))}
+                    </div>
+                    {cart.length > 0 && (
+                        <div className="fixed bottom-0 left-0 right-0 p-6 bg-white border-t flex flex-col gap-3 shadow-2xl">
+                            <div className="flex justify-between px-2 font-black uppercase text-xs"><span>Total</span><span>₹{cart.reduce((s,i)=>s+i.price,0)}</span></div>
+                            <div className="flex gap-3">
+                                <button onClick={() => submitOrder('COD')} className="flex-1 bg-gray-100 py-4 rounded-2xl text-[10px] font-black uppercase">Cash (COD)</button>
+                                <button onClick={() => submitOrder('UPI')} className="flex-1 btn-orange py-4 rounded-2xl text-[10px] font-black uppercase">UPI Pay</button>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+
+            if (view === 'success') return (
+                <div className="min-h-screen flex items-center justify-center p-6 bg-zinc-50">
+                    <div className="success-bg p-10 w-full max-w-md text-center shadow-2xl">
+                        <h2 className="text-2xl font-black uppercase italic mb-8">Order Locked</h2>
+                        <div className="bg-white/10 p-10 rounded-[40px] border border-white/10 mb-8">
+                            <p className="text-[10px] font-bold text-orange-500 uppercase tracking-widest mb-2">Verification Code</p>
+                            <h3 className="text-7xl font-black tracking-tighter">{finalOrder.podCode}</h3>
+                        </div>
+                        <p className="text-xs text-gray-400 font-bold uppercase mb-2">Show this to Ravindra</p>
+                        <p className="text-[10px] text-zinc-500 mb-10 leading-relaxed uppercase tracking-widest">Mandal nath Road ITBP, CRPF & BSF HQ</p>
+                        <button onClick={() => window.location.reload()} className="text-[10px] font-black text-zinc-600 uppercase tracking-widest">Back to Start</button>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
